@@ -30,7 +30,9 @@ resource "aws_ecr_lifecycle_policy" "this" {
   })
 }
 
-# Access policy for the repository (allow pulling images)
+data "aws_caller_identity" "current" {}
+
+# Allow push and pull from this AWS account only
 resource "aws_ecr_repository_policy" "this" {
   repository = aws_ecr_repository.this.name
 
@@ -38,13 +40,19 @@ resource "aws_ecr_repository_policy" "this" {
     Version = "2012-10-17"
     Statement = [
       {
-        Sid       = "AllowPull"
-        Effect    = "Allow"
-        Principal = "*"
+        Sid    = "AllowPushPullFromAccount"
+        Effect = "Allow"
+        Principal = {
+          AWS = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:root"
+        }
         Action = [
           "ecr:GetDownloadUrlForLayer",
           "ecr:BatchGetImage",
-          "ecr:BatchCheckLayerAvailability"
+          "ecr:BatchCheckLayerAvailability",
+          "ecr:PutImage",
+          "ecr:InitiateLayerUpload",
+          "ecr:UploadLayerPart",
+          "ecr:CompleteLayerUpload"
         ]
       }
     ]
