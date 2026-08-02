@@ -102,7 +102,7 @@ spec:
               --context=dir://"${WORKSPACE}/${DOCKER_CONTEXT}" \
               --dockerfile="${WORKSPACE}/${DOCKER_CONTEXT}/Dockerfile" \
               --destination="${IMAGE_REPOSITORY}:${IMAGE_TAG}" \
-              --cache=true
+              --cache=false
           '''
         }
       }
