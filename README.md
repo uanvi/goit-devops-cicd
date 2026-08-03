@@ -16,7 +16,7 @@ Full DevOps infrastructure on AWS: VPC, EKS, ECR, RDS, Jenkins, Argo CD, Prometh
 | `modules/ecr` | ECR repository |
 | `modules/s3-backend` | S3 bucket for Terraform state (native S3 locking, no DynamoDB) |
 | `modules/rds` | RDS / Aurora (switchable via `rds_use_aurora`) |
-| `modules/jenkins` | Jenkins Helm release + IRSA for `jenkins-sa` (ECR) |
+| `modules/jenkins` | Jenkins Helm release + IRSA for `jenkins-sa` (ECR) + namespaced RBAC for agent pods |
 | `modules/argo-cd` | Argo CD Helm release + local applications chart |
 | `modules/monitoring` | Prometheus + Grafana + Metrics Server Helm releases, Node Exporter dashboard |
 | `charts/django-app` | Application Helm chart (source for Argo CD + Jenkins tag update) |
