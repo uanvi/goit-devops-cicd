@@ -27,16 +27,19 @@ autoscaling:
   maxReplicas: 6
   targetCPUUtilizationPercentage: 70
 
-# ConfigMap: env vars from lesson-4 (.env)
+# Non-sensitive env vars, rendered into the ConfigMap
 config:
-  DJANGO_SECRET_KEY: "insecure-dev-key"
   DJANGO_DEBUG: "0"
   DJANGO_ALLOWED_HOSTS: "*"
   POSTGRES_HOST: db
   POSTGRES_PORT: "5432"
   POSTGRES_USER: django_user
   POSTGRES_DB: django_db
-  POSTGRES_PASSWORD: pass9764gd
+
+# Sensitive values, rendered into the Secret
+secrets:
+  djangoSecretKey: "change-me-in-production"
+  postgresPassword: "change-me-in-production"
 
 # PostgreSQL — official postgres:17 image
 postgres:

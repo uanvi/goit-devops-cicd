@@ -9,7 +9,7 @@ application with a ConfigMap, a LoadBalancer Service and an HPA.
 ├── terraform/         # VPC, ECR, EKS, S3/DynamoDB backend
 │   └── modules/       # s3-backend, vpc, ecr, eks
 └── charts/
-    ├── django-app/    # deployment, service, configmap, hpa, postgres
+    ├── django-app/    # deployment, service, configmap, secret, hpa, postgres
     └── metrics-server/# required for HPA CPU metrics
 ```
 
@@ -98,7 +98,8 @@ kubectl get hpa django-app-django -w
 | `replicaCount` | `2` | Initial replicas |
 | `autoscaling.minReplicas` / `maxReplicas` | `2` / `6` | HPA bounds |
 | `autoscaling.targetCPUUtilizationPercentage` | `70` | Scale-up threshold |
-| `config.*` | — | Env vars rendered into the ConfigMap (`envFrom`) |
+| `config.*` | — | Non-sensitive env vars, rendered into the ConfigMap |
+| `secrets.djangoSecretKey` / `secrets.postgresPassword` | `change-me-in-production` | Rendered into the Secret |
 | `postgres.image` | `postgres:17-alpine` | In-cluster database |
 
 ## Cleanup

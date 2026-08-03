@@ -16,8 +16,9 @@ charts/django-app/
 ├── Chart.yaml              # chart metadata
 ├── values.yaml             # all configurable parameters
 └── templates/
-    ├── configmap.yaml      # env vars (POSTGRES_*, DJANGO_*)
-    ├── deployment.yaml     # Django; 2 replicas; envFrom ConfigMap; ECR image
+    ├── configmap.yaml      # non-sensitive env vars (POSTGRES_*, DJANGO_*)
+    ├── secret.yaml         # DJANGO_SECRET_KEY, POSTGRES_PASSWORD
+    ├── deployment.yaml     # Django; 2 replicas; envFrom ConfigMap + Secret; probes; ECR image
     ├── service.yaml        # LoadBalancer port 80 → 8000
     ├── hpa.yaml            # autoscaling/v2; min=2 max=6; targetCPU=70%
     └── postgres.yaml       # postgres:17-alpine Deployment + ClusterIP Service "db"
