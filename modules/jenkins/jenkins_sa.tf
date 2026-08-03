@@ -61,3 +61,44 @@ resource "kubernetes_service_account" "jenkins_sa" {
 
   depends_on = [kubernetes_namespace.jenkins]
 }
+
+# RBAC: the Kubernetes plugin creates and manages agent pods in this namespace
+resource "kubernetes_role" "jenkins_agents" {
+  metadata {
+    name      = "${var.service_account_name}-agents"
+    namespace = var.namespace
+  }
+
+  rule {
+    api_groups = [""]
+    resources  = ["pods", "pods/exec", "pods/log", "events"]
+    verbs      = ["get", "list", "watch", "create", "delete"]
+  }
+
+  rule {
+    api_groups = [""]
+    resources  = ["secrets", "configmaps"]
+    verbs      = ["get", "list", "watch"]
+  }
+
+  depends_on = [kubernetes_namespace.jenkins]
+}
+
+resource "kubernetes_role_binding" "jenkins_agents" {
+  metadata {
+    name      = "${var.service_account_name}-agents"
+    namespace = var.namespace
+  }
+
+  role_ref {
+    api_group = "rbac.authorization.k8s.io"
+    kind      = "Role"
+    name      = kubernetes_role.jenkins_agents.metadata[0].name
+  }
+
+  subject {
+    kind      = "ServiceAccount"
+    name      = kubernetes_service_account.jenkins_sa.metadata[0].name
+    namespace = var.namespace
+  }
+}

@@ -111,11 +111,11 @@ module "jenkins" {
 }
 
 module "argo_cd" {
-  source                = "./modules/argo-cd"
-  namespace             = "argocd"
-  chart_version         = "5.46.4"
-  gitops_repo_url       = var.gitops_repo_url
-  gitops_chart_path     = var.gitops_chart_path
+  source                 = "./modules/argo-cd"
+  namespace              = "argocd"
+  chart_version          = "5.46.4"
+  gitops_repo_url        = var.gitops_repo_url
+  gitops_chart_path      = var.gitops_chart_path
   gitops_target_revision = var.gitops_target_revision
 
   providers = {
