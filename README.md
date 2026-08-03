@@ -18,7 +18,7 @@ Full DevOps infrastructure on AWS: VPC, EKS, ECR, RDS, Jenkins, Argo CD, Prometh
 | `modules/rds` | RDS / Aurora (switchable via `rds_use_aurora`) |
 | `modules/jenkins` | Jenkins Helm release + IRSA for `jenkins-sa` (ECR) |
 | `modules/argo-cd` | Argo CD Helm release + local applications chart |
-| `modules/monitoring` | Prometheus + Grafana Helm releases, Node Exporter dashboard |
+| `modules/monitoring` | Prometheus + Grafana + Metrics Server Helm releases, Node Exporter dashboard |
 | `charts/django-app` | Application Helm chart (source for Argo CD + Jenkins tag update) |
 | `django/` | Docker build context for Kaniko |
 | `Jenkinsfile` | CI: Bandit SAST, Trivy scan, Kaniko build, ECR push, Git commit |
@@ -232,6 +232,13 @@ kubectl port-forward svc/prometheus-server 9090:80 -n monitoring
 
 Open `http://localhost:9090` to run PromQL queries directly.
 
+**Autoscaling:** `modules/monitoring` also installs Metrics Server, which feeds CPU metrics
+to the HPA defined in `charts/django-app/templates/hpa.yaml` (2–6 replicas at 70% CPU):
+
+```bash
+kubectl get hpa django-app-django   # TARGETS must show a percentage, not <unknown>
+```
+
 ---
 
 ## DevSecOps
@@ -259,6 +266,9 @@ Findings from `trivy config` on the full workspace. Fixed and accepted findings 
 | AWS-0080 | HIGH | `modules/rds/rds.tf` | Added `storage_encrypted = true` — RDS data at rest is now encrypted |
 
 #### Accepted (not fixed)
+
+The three CRITICAL entries below are listed in [`.trivyignore`](.trivyignore) so the build
+does not fail on them; the HIGH entries are informational and need no entry.
 
 | ID | Severity | Resource | Why accepted |
 |----|----------|----------|--------------|
@@ -321,7 +331,7 @@ aws eks update-nodegroup-config \
 EKS authentication tokens expire after ~15 minutes. If `terraform apply` takes longer, the Kubernetes provider will fail with a credentials error. Re-run `terraform apply` — it picks up a fresh token and completes.
 
 ### S3 backend deleted after `terraform destroy`
-`terraform destroy` removes the S3 bucket and DynamoDB table used for state. On next deploy, comment out `backend.tf` first, bootstrap with `-target=module.s3_backend`, then migrate state back to S3.
+`terraform destroy` removes the S3 bucket that holds the state. On next deploy, comment out `backend.tf` first, bootstrap with `-target=module.s3_backend`, then migrate state back to S3.
 
 ### GitHub branch must exist on remote before creating Jenkins job
 Create the Jenkins Pipeline job only after pushing the branch to GitHub. Jenkins fetches the Jenkinsfile from the remote on job creation; if the branch doesn't exist yet it will fail with `couldn't find remote ref`.

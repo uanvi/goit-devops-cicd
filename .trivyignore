@@ -1,0 +1,6 @@
+# Accepted findings — rationale documented in README.md ("Accepted (not fixed)").
+# EKS public API endpoint — needed for kubectl from a local workstation
+AVD-AWS-0040
+AVD-AWS-0041
+# Unrestricted egress on the RDS security group (private subnets only)
+AVD-AWS-0104

@@ -119,6 +119,7 @@ spec:
             trivy config \
               --exit-code 1 \
               --severity CRITICAL \
+              --ignorefile "${WORKSPACE}/.trivyignore" \
               "${WORKSPACE}"
           '''
         }
